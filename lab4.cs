@@ -25,7 +25,7 @@ public class Program
         Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
     };
 
-    // Замовлення магазину (два трек-номери не існують у жодній службі)
+
     private static readonly List<Order> _orders = new()
     {
         new("ORD-001", "Іваненко Олена", "SP-1001"),
@@ -76,7 +76,6 @@ public class Program
         Console.WriteLine("До побачення!");
     }
 
-    // ---------- Асинхронні джерела даних ----------
 
     private static async Task<List<Parcel>> LoadShvydkoPoshtaAsync()
     {
@@ -156,8 +155,6 @@ public class Program
         _parcels = parts.SelectMany(p => p).ToList();
         Console.WriteLine($"Завантажено {_parcels.Count} посилок з {parts.Length} служб за {sw.ElapsedMilliseconds} мс.");
     }
-
-    // Пункт 4: кількість посилок кожного статусу та загальна вага за службами
     private static void HandleStatsByCarrier()
     {
         if (!HasData()) return;
@@ -183,12 +180,12 @@ public class Program
                 Console.WriteLine($"      {st.Status}: {st.Count}");
         }
 
-        // Додатково: місто, куди прямує найбільше посилок
+        
         var topCity = _parcels.GroupBy(p => p.City).MaxBy(g => g.Count())!;
         Console.WriteLine($"  Найбільше посилок прямує до міста {topCity.Key}: {topCity.Count()}");
     }
 
-    // Пункт 5: середній термін доставки отриманих посилок (синтаксис запитів)
+   
     private static void HandleAverageDelivery()
     {
         if (!HasData()) return;
@@ -206,7 +203,7 @@ public class Program
             Console.WriteLine($"  {place++}. {a.Carrier}: {a.Average:0.0} дн. (отримано посилок: {a.Count})");
     }
 
-    // Пункт 6: посилки "В дорозі" довше за N днів
+
     private static void HandleDelayedParcels()
     {
         if (!HasData()) return;
@@ -229,7 +226,7 @@ public class Program
             Console.WriteLine($"  {p.TrackingNumber,-9} {p.Carrier,-16} {p.City,-8} {p.DaysInTransit,3} дн. {p.WeightKg,5:0.0} кг");
     }
 
-    // Пункт 7: замовлення клієнта зі статусом і містом посилки
+
     private static void HandleCustomerOrders()
     {
         if (!HasData()) return;
@@ -250,7 +247,6 @@ public class Program
             Console.WriteLine($"  {r.OrderId}  {r.Customer,-16} {r.TrackingNumber,-9} {r.Status,-16} {r.City}");
     }
 
-    // Пункт 8: збереження звіту про всі замовлення у JSON
     private static async Task HandleSaveReportAsync()
     {
         if (!HasData()) return;
@@ -274,8 +270,6 @@ public class Program
         }
     }
 
-    // Зв'язування замовлень із посилками. GroupJoin, щоб не втратити
-    // замовлення, трек-номера яких немає в жодній службі.
     private static List<OrderReportRow> BuildOrderReport(IEnumerable<Order> orders) =>
         orders
             .GroupJoin(_parcels,
@@ -292,7 +286,6 @@ public class Program
                 x.Parcel?.City ?? "-"))
             .ToList();
 
-    // ---------- Допоміжні методи ----------
 
     private static bool HasData()
     {
@@ -327,5 +320,4 @@ public class Program
     }
 }
 
-// Рядок звіту про замовлення
 public record OrderReportRow(string OrderId, string Customer, string TrackingNumber, string Carrier, string Status, string City);
