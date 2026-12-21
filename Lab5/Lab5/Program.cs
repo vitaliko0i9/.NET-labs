@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using FoodDelivery.DAL.Data;
+using Lab5.Errors;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 namespace Lab5;
@@ -9,9 +11,12 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddControllers();
+        builder.Services.AddControllers()
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         builder.Services.AddOpenApi();
         builder.Services.AddProblemDetails();
+        builder.Services.AddExceptionHandler<AppExceptionHandler>();
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
